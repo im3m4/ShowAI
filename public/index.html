@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101112">
+  <title>ShowAI · Organizador de misiones</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <header class="top"><a class="brand" href="/"><span aria-hidden="true" class="mark">✳</span> ShowAI</a>
+    <button class="quiet" id="connections">Conectar IA ↗</button>
+  </header>
+  <div class="layout">
+    <aside aria-label="Misiones">
+      <div class="side-head"><h2>Misiones</h2><button class="icon" id="new" aria-label="Nueva misión" disabled>+</button></div>
+      <nav id="missions"></nav>
+      <div class="side-bottom"><button class="quiet" id="space">Mi espacio</button></div>
+    </aside>
+    <main id="main">
+      <section id="welcome" class="hero" hidden>
+        <p class="eyebrow">Organizador</p><h1>Una misión.<br>Varias IAs.</h1>
+        <p>Distribuye el trabajo entre tus asistentes y reúne sus entregas en el mismo tablero.</p>
+        <button class="primary" id="start">Abrir mi espacio <span aria-hidden="true">→</span></button>
+      </section>
+      <section id="empty" class="hero" hidden>
+        <p class="eyebrow">Organizador</p><h1>Todo empieza<br>con una misión.</h1>
+        <p>Define el objetivo y el orden de trabajo. Cada asistente recibe la información de su turno y las entregas anteriores.</p>
+        <button class="primary" id="first">Crear misión <span aria-hidden="true">→</span></button>
+      </section>
+      <section id="detail" hidden></section>
+      <p id="status" class="status" role="status"></p>
+    </main>
+  </div>
+  <dialog id="workspace">
+    <form id="enroll">
+      <h2>Abrir un espacio</h2>
+      <label>Clave de acceso <input type="password" name="accessKey" maxlength="256" autocomplete="off" placeholder="Si tu instancia requiere una clave"></label>
+      <button class="primary">Crear espacio</button>
+    </form>
+    <form id="restore">
+      <h3>Recuperar un espacio existente</h3>
+      <label>Clave de recuperación <input type="password" name="key" required maxlength="43" autocomplete="off"></label>
+      <button>Recuperar espacio</button>
+    </form>
+    <div id="workspace-actions" hidden><h2>Mi espacio</h2>
+      <p>Guarda tu clave para acceder al mismo tablero desde otro navegador.</p>
+      <button id="copy-key">Copiar clave de recuperación</button>
+      <button class="quiet" id="switch-space">Cambiar de espacio</button>
+    </div>
+    <p class="dialog-status" role="status"></p>
+    <button class="quiet close">Cerrar</button>
+  </dialog>
+  <dialog id="setup">
+    <h2>Conectar tu IA</h2>
+    <p>Agrega esta URL como conector MCP personalizado. Desde la app de IA, activa ShowAI y pega el mensaje que genere el organizador.</p>
+    <label>URL del conector <input id="endpoint" readonly></label>
+    <button id="copy-endpoint">Copiar URL</button>
+    <p>Para conectores remotos, ShowAI debe estar disponible por HTTPS. Tu app y tu plan deben admitir las acciones del conector.</p>
+    <button id="create-in-chat" disabled>Preparar misión desde un chat</button>
+    <p class="dialog-status" role="status"></p>
+    <button class="quiet close">Cerrar</button>
+  </dialog>
+  <dialog id="composer">
+    <form id="create">
+      <h2>Nueva misión</h2>
+      <label>Nombre <input name="title" required maxlength="120" placeholder="Ej. Preparar el lanzamiento de ShowAI"></label>
+      <label>Objetivo <textarea name="goal" required maxlength="8000" rows="3" placeholder="Describe el resultado que quieres obtener"></textarea></label>
+      <div id="steps"></div>
+      <button type="button" id="add-step">+ Agregar turno</button>
+      <div class="actions"><button type="button" class="quiet close">Cancelar</button><button class="primary">Crear misión</button></div>
+      <p class="dialog-status" role="status"></p>
+    </form>
+  </dialog>
+  <dialog id="handoff">
+    <h2 id="handoff-title">Enviar a la IA</h2>
+    <p>Pega este mensaje en el chat con ShowAI conectado. El código vence en 24 horas.</p>
+    <label>Mensaje para el chat <textarea id="prompt" readonly rows="6"></textarea></label>
+    <div class="actions"><a id="assistant-link" target="_blank" rel="noopener noreferrer">Abrir asistente ↗</a><button class="primary" id="copy-prompt">Copiar mensaje</button></div>
+    <p class="dialog-status" role="status"></p>
+    <button class="quiet close">Cerrar</button>
+  </dialog>
+</body>
+</html>
