@@ -9,8 +9,8 @@
   <script src="/app.js" type="module"></script>
 </head>
 <body>
-  <header class="top"><a class="brand" href="/"><span aria-hidden="true" class="mark">✳</span> ShowAI</a>
-    <button class="quiet" id="connections">Conectar IA ↗</button>
+  <header class="top"><a class="brand" href="/"><span aria-hidden="true" class="mark">S</span> ShowAI</a>
+    <button class="connection-button" id="connections"><span class="connection-dot" aria-hidden="true"></span>Conectar IA</button>
   </header>
   <div class="layout">
     <aside aria-label="Misiones">
@@ -20,14 +20,14 @@
     </aside>
     <main id="main">
       <section id="welcome" class="hero" hidden>
-        <p class="eyebrow">Organizador</p><h1>Una misión.<br>Varias IAs.</h1>
-        <p>Distribuye el trabajo entre tus asistentes y reúne sus entregas en el mismo tablero.</p>
-        <button class="primary" id="start">Abrir mi espacio <span aria-hidden="true">→</span></button>
+        <p class="eyebrow">Coordinación multi-IA</p><h1>Un objetivo.<br>Las mejores IAs.</h1>
+        <p>Conecta tus asistentes, asigna cada parte del trabajo y reúne el resultado en un solo lugar.</p>
+        <button class="primary" id="start">Comenzar <span aria-hidden="true">→</span></button>
       </section>
       <section id="empty" class="hero" hidden>
-        <p class="eyebrow">Organizador</p><h1>Todo empieza<br>con una misión.</h1>
-        <p>Define el objetivo y el orden de trabajo. Cada asistente recibe la información de su turno y las entregas anteriores.</p>
-        <button class="primary" id="first">Crear misión <span aria-hidden="true">→</span></button>
+        <p class="eyebrow">Tu espacio está listo</p><h1>Crea la primera misión.</h1>
+        <p>Define el objetivo y ShowAI mantendrá el contexto entre cada asistente y cada turno.</p>
+        <button class="primary" id="first">Nueva misión <span aria-hidden="true">→</span></button>
       </section>
       <section id="detail" hidden></section>
       <p id="status" class="status" role="status"></p>
@@ -52,15 +52,25 @@
     <p class="dialog-status" role="status"></p>
     <button class="quiet close">Cerrar</button>
   </dialog>
-  <dialog id="setup">
-    <h2>Conectar tu IA</h2>
-    <p>Agrega esta URL como conector MCP personalizado. Desde la app de IA, activa ShowAI y pega el mensaje que genere el organizador.</p>
-    <label>URL del conector <input id="endpoint" readonly></label>
-    <button id="copy-endpoint">Copiar URL</button>
-    <p>Para conectores remotos, ShowAI debe estar disponible por HTTPS. Tu app y tu plan deben admitir las acciones del conector.</p>
-    <button id="create-in-chat" disabled>Preparar misión desde un chat</button>
+  <dialog id="setup" class="setup-dialog">
+    <div class="dialog-heading">
+      <div><p class="eyebrow">Conexiones</p><h2>Conecta ShowAI</h2></div>
+      <button class="icon close" aria-label="Cerrar">×</button>
+    </div>
+    <p class="setup-intro">Copia la URL y abre la configuración de la IA que quieras usar. La autorización se termina dentro de cada app.</p>
+    <div class="endpoint-card">
+      <div><span>URL del servidor MCP</span><input id="endpoint" readonly aria-label="URL del servidor MCP"></div>
+      <button id="copy-endpoint">Copiar</button>
+    </div>
+    <div class="connection-specs" aria-label="Configuración del conector">
+      <span>Nombre: ShowAI</span><span>Streamable HTTP</span><span>Sin autenticación</span>
+    </div>
+    <div id="provider-list" class="provider-list"></div>
+    <div class="setup-footer">
+      <p>Después de conectarlo, prepara una misión y ejecútala desde el chat de la IA.</p>
+      <button id="create-in-chat" disabled>Preparar misión</button>
+    </div>
     <p class="dialog-status" role="status"></p>
-    <button class="quiet close">Cerrar</button>
   </dialog>
   <dialog id="composer">
     <form id="create">
