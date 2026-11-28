@@ -37,7 +37,7 @@ const tools = [
 export const rpcError = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message } });
 export const supportsVersion = version => versions.has(version);
 
-function callTool(params, store) {
+async function callTool(params, store) {
   const handlers = {
     showai_create_mission: args => store.createFromTicket(args.code, args),
     showai_read_step: args => store.readStep(args.code),
@@ -49,7 +49,7 @@ function callTool(params, store) {
     return { content: [{ type: 'text', text: 'Herramienta o argumentos inválidos.' }], isError: true };
   }
   try {
-    const result = handlers[name](args);
+    const result = await handlers[name](args);
     return { structuredContent: result, content: [{ type: 'text', text: JSON.stringify(result) }] };
   } catch (error) {
     if (!(error instanceof RequestError)) throw error;
@@ -57,7 +57,7 @@ function callTool(params, store) {
   }
 }
 
-export function handleMcp(message, store) {
+export async function handleMcp(message, store) {
   const id = message?.id;
   const validId = typeof id === 'string' || Number.isSafeInteger(id);
   if (message?.jsonrpc !== '2.0' || typeof message.method !== 'string' || (id !== undefined && !validId)) {
@@ -82,7 +82,7 @@ export function handleMcp(message, store) {
     case 'tools/list':
       return reply({ tools });
     case 'tools/call':
-      return reply(callTool(message.params, store));
+      return reply(await callTool(message.params, store));
     default:
       return rpcError(id, -32601, 'Method not found');
   }
