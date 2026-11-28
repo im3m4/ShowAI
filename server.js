@@ -125,6 +125,17 @@ export function showaiServer({
   return server;
 }
 
+let runtimeServer;
+
+export default function handler(request, response) {
+  runtimeServer ||= showaiServer({ accessKey: process.env.SHOWAI_ACCESS_KEY });
+  return new Promise((resolve, reject) => {
+    response.once('finish', resolve);
+    response.once('error', reject);
+    runtimeServer.emit('request', request, response);
+  });
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { HOST = '127.0.0.1', PORT = '3000', SHOWAI_DB, SHOWAI_ORIGIN, SHOWAI_ACCESS_KEY } = process.env;
   const publicServer = !['127.0.0.1', 'localhost', '::1'].includes(HOST) || SHOWAI_ORIGIN;
