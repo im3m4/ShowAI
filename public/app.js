@@ -1,5 +1,38 @@
 const $ = id => document.getElementById(id);
-const providers = { Claude: 'https://claude.ai/new', ChatGPT: 'https://chatgpt.com/' };
+const providers = {
+  ChatGPT: 'https://chatgpt.com/',
+  Claude: 'https://claude.ai/new',
+  Gemini: 'https://gemini.google.com/app',
+  Grok: 'https://grok.com/',
+  Perplexity: 'https://www.perplexity.ai/',
+};
+const connections = [
+  {
+    name: 'ChatGPT', mark: 'C', href: 'https://chatgpt.com/#settings/Plugins',
+    status: 'Según tu plan',
+    note: 'Abre Plugins y agrega un servidor MCP personalizado. Las acciones de escritura requieren un plan compatible.',
+  },
+  {
+    name: 'Claude', mark: 'A', href: 'https://claude.ai/customize/connectors',
+    status: 'MCP remoto',
+    note: 'Añade ShowAI como conector personalizado y elige “No sign in”.',
+  },
+  {
+    name: 'Gemini', mark: 'G', href: 'https://gemini.google.com/devmode',
+    status: 'Acceso limitado',
+    note: 'Abre Developer Mode y agrega la URL HTTPS. Actualmente exige 18+, cuenta personal y disponibilidad regional.',
+  },
+  {
+    name: 'Grok', mark: 'X', href: 'https://grok.com/connectors',
+    status: 'MCP remoto',
+    note: 'Crea un conector Custom, pega la URL y selecciona acceso sin autenticación.',
+  },
+  {
+    name: 'Perplexity', mark: 'P', href: 'https://www.perplexity.ai/computer/plugins',
+    status: 'Pro / Max / Enterprise',
+    note: 'Añade un MCP remoto desde Plugins y usa Streamable HTTP con autenticación None.',
+  },
+];
 const defaults = [
   ['Investigación', 'Claude', 'Reúne evidencia y plantea opciones con sus fuentes.'],
   ['Revisión', 'Claude', 'Revisa la evidencia, identifica vacíos y contrasta las opciones.'],
@@ -16,6 +49,27 @@ function element(tag, text, className) {
   if (text) node.textContent = text;
   if (className) node.className = className;
   return node;
+}
+
+function renderConnections() {
+  const cards = connections.map(connection => {
+    const card = element('article', '', 'provider-card');
+    const identity = element('div', '', 'provider-identity');
+    identity.append(element('span', connection.mark, 'provider-mark'));
+    const copy = element('div');
+    copy.append(element('h3', connection.name), element('p', connection.note));
+    identity.append(copy);
+    const action = element('div', '', 'provider-action');
+    action.append(element('span', connection.status, 'provider-status'));
+    const link = element('a', 'Abrir configuración ↗');
+    link.href = connection.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    action.append(link);
+    card.append(identity, action);
+    return card;
+  });
+  $('provider-list').replaceChildren(...cards);
 }
 
 async function api(path, { body, method = 'GET', token = key } = {}) {
@@ -189,7 +243,18 @@ function addStep([role = '', assistant = 'Claude', task = ''] = []) {
     wrapper.append(control);
     return wrapper;
   }
-  row.append(input('Rol', 'role', role, 80), input('Asistente', 'assistant', assistant, 50));
+  const assistantLabel = element('label', 'Asistente');
+  const assistantSelect = element('select');
+  assistantSelect.name = 'assistant';
+  assistantSelect.required = true;
+  connections.forEach(connection => {
+    const option = element('option', connection.name);
+    option.value = connection.name;
+    option.selected = connection.name === assistant;
+    assistantSelect.append(option);
+  });
+  assistantLabel.append(assistantSelect);
+  row.append(input('Rol', 'role', role, 80), assistantLabel);
   panel.append(row, input('Instrucciones', 'task', task, 2500, true));
   const remove = element('button', 'Quitar turno', 'quiet');
   remove.type = 'button';
@@ -288,6 +353,7 @@ form($('create'), $('composer'), async values => {
   $('composer').close();
 });
 render();
+renderConnections();
 refresh();
 setInterval(() => {
   if (!document.hidden) refresh();
