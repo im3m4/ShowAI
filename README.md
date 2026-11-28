@@ -13,13 +13,19 @@ npm test
 
 Abre [ShowAI en localhost](http://127.0.0.1:3000). Crea un espacio y guarda su clave de recuperación si quieres abrirlo desde otro navegador.
 
+## Despliegue en Vercel
+
+El repositorio incluye `vercel.json` y una función Node en `api/index.js`. Crea un proyecto de Vercel conectado al repositorio y conecta un almacén privado de Vercel Blob. El proyecto detecta `BLOB_STORE_ID` o `BLOB_READ_WRITE_TOKEN` y usa Blob para conservar espacios, misiones, códigos y entregas entre invocaciones.
+
+Puedes definir `SHOWAI_ACCESS_KEY` como variable cifrada para exigir una clave antes de crear un espacio. Sin esa variable, la creación de espacios queda abierta. Las claves de recuperación siguen siendo necesarias para leer cada espacio.
+
 ## Conectar tu app de IA
 
 Para usarlo con una app de IA remota, ejecuta ShowAI como un proceso Node en un servidor con HTTPS. Conserva la base de datos en un volumen persistente. Por ejemplo, detrás de un proxy HTTPS que reenvía al puerto 3000:
 
 - `SHOWAI_ORIGIN` con la URL pública exacta, por ejemplo `https://showai.example.com`.
 - `SHOWAI_ACCESS_KEY` con una clave de acceso a la instancia de al menos 24 caracteres, exclusiva para crear espacios. Entrégala solo a quienes invites.
-- `SHOWAI_DB` con la ruta de la base SQLite en el volumen persistente. El valor local por defecto es `./data/showai.sqlite`.
+- `SHOWAI_DB` con la ruta de la base SQLite cuando ejecutas ShowAI fuera de Vercel. El valor local por defecto es `./data/showai.sqlite`.
 - `HOST` y `PORT` si necesitas cambiar la escucha de Node. Por defecto usa `127.0.0.1:3000`.
 
 Agrega la URL `https://tu-dominio/mcp` como conector personalizado de tipo Streamable HTTP. El cliente debe admitir las herramientas MCP de lectura y escritura con inicialización de la familia 2025. El transporte es sin sesiones y responde con JSON. El endpoint anuncia sus herramientas sin OAuth, mientras que cada llamada requiere un código de ShowAI para acceder a una misión.
