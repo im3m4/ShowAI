@@ -74,7 +74,8 @@ export function showaiServer({
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('Content-Security-Policy', "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
-    const isMcp = req.url === '/mcp';
+    const pathname = new URL(req.url || '/', 'http://showai.local').pathname;
+    const isMcp = pathname === '/mcp';
     try {
       const { origin, host } = req.headers;
       const protocol = req.headers['x-forwarded-proto'] || 'http';
@@ -86,27 +87,27 @@ export function showaiServer({
           : json(res, 403, { error: 'Origen no autorizado.' });
       }
       if (isMcp) return await serveMcp(req, res, store);
-      if (req.method === 'GET' && assets.has(req.url)) {
-        const [body, type] = assets.get(req.url);
+      if (req.method === 'GET' && assets.has(pathname)) {
+        const [body, type] = assets.get(pathname);
         return res.writeHead(200, { 'Content-Type': `${type}; charset=utf-8` }).end(body);
       }
-      if (req.method === 'POST' && req.url === '/api/workspaces') {
+      if (req.method === 'POST' && pathname === '/api/workspaces') {
         const body = await readJson(req);
         if (accessKey && !matches(body?.accessKey, accessKey)) {
           throw new RequestError(403, 'Clave de acceso incorrecta.');
         }
         return json(res, 201, { key: await store.enroll() });
       }
-      if (req.url?.startsWith('/api/')) {
+      if (pathname.startsWith('/api/')) {
         const workspace = await store.workspace(req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1]);
-        if (req.url === '/api/missions') {
+        if (pathname === '/api/missions') {
           if (req.method === 'GET') return json(res, 200, await store.list(workspace));
           if (req.method === 'POST') return json(res, 201, await store.create(workspace, await readJson(req)));
         }
-        if (req.method === 'POST' && req.url === '/api/tickets') {
+        if (req.method === 'POST' && pathname === '/api/tickets') {
           return json(res, 201, await store.issue(workspace));
         }
-        const missionTicket = req.url.match(/^\/api\/missions\/([a-f0-9-]{36})\/tickets$/);
+        const missionTicket = pathname.match(/^\/api\/missions\/([a-f0-9-]{36})\/tickets$/);
         if (req.method === 'POST' && missionTicket) {
           const body = await readJson(req);
           return json(res, 201, await store.issue(workspace, missionTicket[1], body?.step));
