@@ -61,11 +61,13 @@ test('serves the organizer and negotiates MCP Streamable HTTP', async () => {
     const page = await request(server, '/');
     assert.equal(page.status, 200);
     assert.match(page.data.toString(), /Organizador de misiones/);
+    assert.equal((await request(server, '/?share=temporary')).status, 200);
     const setup = await rpc(server, 'initialize', { protocolVersion: '2025-11-25' });
     assert.equal(setup.data.result.protocolVersion, '2025-11-25');
     assert.equal((await rpc(server, 'tools/list')).data.result.tools.length, 3);
     assert.equal((await post(server, '/mcp', { jsonrpc: '2.0', method: 'notifications/initialized' })).status, 202);
     assert.equal((await request(server, '/mcp')).status, 405);
+    assert.equal((await request(server, '/mcp?share=temporary')).status, 405);
     assert.equal((await request(server, '/mcp', { headers: { origin: 'https://another.example' } })).status, 403);
     assert.equal((await post(server, '/api/workspaces', { accessKey: 'wrong' })).status, 403);
     assert.equal((await request(server, '/api/missions')).status, 401);
