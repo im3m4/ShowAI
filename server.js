@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { timingSafeEqual } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { digest, openMissions, RequestError } from './missions.js';
+import { openBlobMissions } from './blob-missions.js';
 import { handleMcp, rpcError, supportsVersion } from './mcp.js';
 
 const assets = new Map([
@@ -53,7 +54,7 @@ async function serveMcp(req, res, store) {
     return json(res, 400, rpcError(null, -32600, 'Unsupported MCP protocol version'));
   }
   try {
-    const result = handleMcp(await readJson(req), store);
+    const result = await handleMcp(await readJson(req), store);
     if (!result) return res.writeHead(202).end();
     return json(res, 200, result);
   } catch (error) {
@@ -63,9 +64,10 @@ async function serveMcp(req, res, store) {
 }
 
 export function showaiServer({
-  dbPath = './data/showai.sqlite', publicOrigin, accessKey,
+  dbPath = './data/showai.sqlite', publicOrigin, accessKey, dataStore,
 } = {}) {
-  const store = openMissions(dbPath);
+  const usesBlob = process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN;
+  const store = dataStore || (usesBlob ? openBlobMissions() : openMissions(dbPath));
   const allowedOrigin = publicOrigin && new URL(publicOrigin).origin;
   const server = createServer({ requestTimeout: 15000, headersTimeout: 10000 }, async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -75,8 +77,10 @@ export function showaiServer({
     const isMcp = req.url === '/mcp';
     try {
       const { origin, host } = req.headers;
+      const protocol = req.headers['x-forwarded-proto'] || 'http';
+      const requestOrigin = host && `${protocol}://${host}`;
       const localOrigin = /^localhost:\d+$|^127\.0\.0\.1:\d+$|^\[::1\]:\d+$/.test(host ?? '') && `http://${host}`;
-      if (origin && origin !== allowedOrigin && origin !== localOrigin) {
+      if (origin && origin !== allowedOrigin && origin !== requestOrigin && origin !== localOrigin) {
         return isMcp
           ? json(res, 403, rpcError(null, -32000, 'Origin not allowed'))
           : json(res, 403, { error: 'Origen no autorizado.' });
@@ -91,21 +95,21 @@ export function showaiServer({
         if (accessKey && !matches(body?.accessKey, accessKey)) {
           throw new RequestError(403, 'Clave de acceso incorrecta.');
         }
-        return json(res, 201, { key: store.enroll() });
+        return json(res, 201, { key: await store.enroll() });
       }
       if (req.url?.startsWith('/api/')) {
-        const workspace = store.workspace(req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1]);
+        const workspace = await store.workspace(req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1]);
         if (req.url === '/api/missions') {
-          if (req.method === 'GET') return json(res, 200, store.list(workspace));
-          if (req.method === 'POST') return json(res, 201, store.create(workspace, await readJson(req)));
+          if (req.method === 'GET') return json(res, 200, await store.list(workspace));
+          if (req.method === 'POST') return json(res, 201, await store.create(workspace, await readJson(req)));
         }
         if (req.method === 'POST' && req.url === '/api/tickets') {
-          return json(res, 201, store.issue(workspace));
+          return json(res, 201, await store.issue(workspace));
         }
         const missionTicket = req.url.match(/^\/api\/missions\/([a-f0-9-]{36})\/tickets$/);
         if (req.method === 'POST' && missionTicket) {
           const body = await readJson(req);
-          return json(res, 201, store.issue(workspace, missionTicket[1], body?.step));
+          return json(res, 201, await store.issue(workspace, missionTicket[1], body?.step));
         }
       }
       return json(res, 404, { error: 'Página no encontrada.' });
