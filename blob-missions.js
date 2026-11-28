@@ -117,8 +117,9 @@ export function openBlobMissions() {
         expires: Date.now() + day,
         missionId: randomUUID(),
       };
+      let mission;
       if (id) {
-        const mission = await get(workspaceId, id);
+        mission = await get(workspaceId, id);
         ticket.step = active(mission);
         if (ticket.step < 0) throw new RequestError(409, 'La misión ya está completa.');
         if (expectedStep !== ticket.step) {
@@ -182,3 +183,4 @@ export function openBlobMissions() {
     },
   };
 }
+
